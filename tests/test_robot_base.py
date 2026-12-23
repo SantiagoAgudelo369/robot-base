@@ -132,6 +132,20 @@ class Utiles(unittest.TestCase):
         self.assertRaises(KeyError, f)
         self.assertEqual(len(veces), 1)
 
+    def test_varios_procesos_estrenan_la_base_a_la_vez(self):
+        codigo = ("import sys\nimport robot_base as M\nprint('listo', flush=True)\nsys.stdin.readline()\n"
+                  "for ruta in sys.argv[1:]:\n    M.Hechos(ruta)")
+        with tempfile.TemporaryDirectory() as d:
+            rutas = [f"{d}/{n}.db" for n in range(20)]
+            procesos = [subprocess.Popen([sys.executable, "-W", "ignore", "-c", codigo, *rutas], cwd=Path(__file__).resolve().parents[1], text=True,
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(6)]
+            for p in procesos:
+                p.stdout.readline()
+            for p in procesos:
+                p.stdin.write("ya\n")
+                p.stdin.flush()
+            self.assertEqual([p.communicate()[1] for p in procesos], [""] * 6)
+
 
 if __name__ == "__main__":
     unittest.main()
