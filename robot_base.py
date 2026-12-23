@@ -75,12 +75,26 @@ class Registro:
                 f.write(txt + "\n")
 
 
+def _a_wal(db, maximo=30.0):
+    """Pasar a WAL una base recién creada pide el archivo entero. Si otro proceso también la está estrenando,
+    SQLite contesta «database is locked» de una vez, sin gastar el tiempo de espera: por eso se reintenta aquí."""
+    limite = time.monotonic() + maximo
+    while True:
+        try:
+            db.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as x:
+            if "locked" not in str(x) or time.monotonic() > limite:
+                raise
+            time.sleep(random.uniform(0.001, 0.015))
+
+
 class Hechos:
     """Idempotencia: cada efecto hacia afuera tiene una clave única y un estado."""
 
     def __init__(self, ruta):
         self.db = sqlite3.connect(str(ruta), timeout=30, isolation_level=None)
-        self.db.execute("PRAGMA journal_mode=WAL")
+        _a_wal(self.db)
         self.db.execute("""CREATE TABLE IF NOT EXISTS hechos (clave TEXT PRIMARY KEY, estado TEXT NOT NULL,
                            ts TEXT NOT NULL, detalle TEXT)""")
         self.db.execute("""CREATE TABLE IF NOT EXISTS cupo (dia TEXT, que TEXT, n INTEGER, PRIMARY KEY (dia, que))""")
