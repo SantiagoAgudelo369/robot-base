@@ -54,6 +54,6 @@ python3 -m unittest discover -s tests
 
 Python 3.11 o más nuevo, sin instalar nada.
 
-Lo escribo con Claude Code: yo defino qué tiene que pasar, lo pruebo y respondo por lo que publico. Licencia MIT.
+Lo mantengo y respondo por lo que publico. Licencia MIT.
 
 *English: a single-file, stdlib-only base for unattended bots that message real people: dry-run by default, at-most-once side effects, business hours, daily caps, LLM quota, locking and heartbeat.*
